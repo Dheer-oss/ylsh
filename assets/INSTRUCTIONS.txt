@@ -1,0 +1,6 @@
+Instructions for VR Taj Mahal:
+
+1. Download a "Taj Mahal" 3D model from Sketchfab or another site. Ensure it is in `.glb` or `.gltf` format. 
+2. Rename the main downloaded 3D bundle/file to `taj_mahal.glb`.
+3. Place `taj_mahal.glb` inside this `assets` directory along with this text file.
+4. Open the `index.html` file in your browser via a local web server (e.g. `npx http-server` or Python's `python -m http.server`).

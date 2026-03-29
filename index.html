@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>VR Taj Mahal Experience</title>
+    <!-- A-Frame Core -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <!-- Environment Component for realistic background/lighting -->
+    <script src="https://unpkg.com/aframe-environment-component@1.3.3/dist/aframe-environment-component.min.js"></script>
+    <!-- Blink Controls for true VR teleportation -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls/dist/aframe-blink-controls.min.js"></script>
+  </head>
+  <body>
+    <!-- Setup Scene, explicitly disabling default lights so we can create high-fidelity sun/ambient manually -->
+    <a-scene background="color: #87CEEB" light="defaultLightsEnabled: false">
+      
+      <!-- Asset Management -->
+      <a-assets timeout="10000">
+        <!-- Important: Users must download a Taj Mahal GLB and put it in assets folder -->
+        <a-asset-item id="taj-mahal-glb" src="assets/taj_mahal.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- Realistic Environment (Sky, ground plane) -->
+      <!-- 'egypt' preset gives a warm, dusty horizon suitable for Taj Mahal, we disable its lighting to use our own shadows -->
+      <a-entity environment="preset: egypt; skyType: atmosphere; lighting: none; shadow: true; skyColor: #4ebbb5; horizonColor: #e3d3bd; groundTexture: dirt; groundColor: #e8dbb0; groundColor2: #cfb98e; dressing: none; playArea: 100;"></a-entity>
+
+      <!-- Custom Lighting Setup for Realism -->
+      <!-- Sun Directional Light -->
+      <!-- Using high shadow map dimensions for sharp architectural shadows -->
+      <a-entity light="type: directional; castShadow: true; intensity: 2.0; shadowMapHeight: 4096; shadowMapWidth: 4096; shadowCameraNear: 5; shadowCameraFar: 150; shadowCameraTop: 50; shadowCameraBottom: -50; shadowCameraRight: 50; shadowCameraLeft: -50" position="-30 40 -15"></a-entity>
+      <!-- Sky Ambient light to fill shadows smoothly -->
+      <a-entity light="type: hemisphere; color: #FFF; groundColor: #e8dbb0; intensity: 0.8"></a-entity>
+
+      <!-- The Taj Mahal 3D Model Loading -->
+      <!-- This model represents the center architectural piece. Adjusted rotation/scale might be necessary depending on the downloaded file -->
+      <a-entity gltf-model="#taj-mahal-glb" 
+                position="0 0 -25" 
+                scale="1 1 1" 
+                shadow="cast: true; receive: true"
+                rotation="0 0 0">
+      </a-entity>
+
+      <!-- Invisible Collision Plane for Teleportation Navigation -->
+      <!-- This prevents users from teleporting directly onto or through the Taj Mahal easily if properly shaped, but we use a large flat disk to walk around it here -->
+      <a-plane class="navmesh" visible="false" position="0 -0.05 0" rotation="-90 0 0" width="150" height="150"></a-plane>
+
+      <!-- VR Player Rig -->
+      <!-- Establishing a rig container for the camera separating body and head tracking -->
+      <a-entity id="rig" position="0 0 0">
+        <a-camera id="camera" position="0 1.6 0">
+          <a-cursor visible="false"></a-cursor>
+        </a-camera>
+        <!-- Hands equipped with blink-controls. Squeezing thumbstick initiates teleport curve -->
+        <!-- Curve targets the .navmesh collision floor class -->
+        <a-entity id="left-hand" laser-controls="hand: left" blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .navmesh"></a-entity>
+        <a-entity id="right-hand" laser-controls="hand: right" blink-controls="cameraRig: #rig; teleportOrigin: #camera; collisionEntities: .navmesh"></a-entity>
+      </a-entity>
+      
+    </a-scene>
+  </body>
+</html>
